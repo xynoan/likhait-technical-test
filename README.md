@@ -176,8 +176,13 @@ bundle exec rubocop
 ```bash
 docker compose exec backend rails db:migrate
 docker compose exec backend rails db:reset
+docker compose exec backend bundle exec rails db:seed
 docker compose exec backend rails console
 ```
+
+`docker compose up` runs migrations but does not seed the database. Run the
+seed command explicitly when you want to populate development data; the seed
+script replaces existing expenses and categories.
 
 ### Without Docker
 

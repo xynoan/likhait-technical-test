@@ -23,6 +23,34 @@ RSpec.describe "Api::Expenses", type: :request do
       expect(json.first["id"]).to eq(expense2.id)
       expect(json.last["id"]).to eq(expense1.id)
     end
+
+    context "when filtering by month" do
+      let!(:march_expense) do
+        Expense.create!(
+          description: "March expense",
+          amount: 100.00,
+          category: food_category,
+          date: Date.new(2024, 3, 15),
+          created_at: Time.current
+        )
+      end
+      let!(:april_expense) do
+        Expense.create!(
+          description: "April expense",
+          amount: 50.00,
+          category: transport_category,
+          date: Date.new(2024, 4, 15),
+          created_at: Time.current
+        )
+      end
+
+      it "filters by expense date rather than creation time" do
+        get "/api/expenses", params: { year: 2024, month: 3 }
+
+        expect(response).to have_http_status(:success)
+        expect(JSON.parse(response.body).map { |expense| expense["id"] }).to eq([ march_expense.id ])
+      end
+    end
   end
 
   describe "POST /api/expenses" do
